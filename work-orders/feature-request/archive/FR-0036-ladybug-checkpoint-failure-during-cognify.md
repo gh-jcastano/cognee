@@ -42,7 +42,7 @@ finish, and each attempt leaves an unusable store behind.
 The databases were in a macOS folder that Docker Desktop shares with the container over virtiofs.
 A read there can report the end of the file while the file still holds the requested bytes. Ladybug
 then cannot finish its checkpoint and stops accepting writes. The fix keeps the databases on Docker
-volumes and names every stack ([ADR-0005](../../docs/adr/0005-adr-team-databases-on-docker-volumes.md)).
+volumes and names every stack ([ADR-0005](../../../docs/adr/0005-adr-team-databases-on-docker-volumes.md)).
 
 | Finding | Evidence |
 | --- | --- |
@@ -67,7 +67,7 @@ on a macOS bind mount through Docker Desktop. Timestamps in logs are UTC.
 | Same store after `docker restart`, run `633c2c19` | Failed: `idx: 0 of the DiskArray ... The database file may be corrupted`, plus `ValueError: Unsupported source ref key format` |
 | Dataset delete on that store | HTTP 500 (`Unsupported source ref key format` in `get_edge_delete_data`) |
 | Dataset recreated with a new store, run `dffdea6c` | `indexing_pipeline` failed with the checkpoint error after about 20 s |
-| One Markdown document, 104 KB ([team runbook](../../docs/guides-this-custom-fork/cognee-team-local-deployment.md)), run `7141990e` | `indexing_pipeline` passed; the first extraction batch was stored; the second `add_data_points` failed in `graph_nodes`; rollback then failed because the WAL was in panic state |
+| One Markdown document, 104 KB ([team runbook](../../../docs/guides-this-custom-fork/cognee-team-local-deployment.md)), run `7141990e` | `indexing_pipeline` passed; the first extraction batch was stored; the second `add_data_points` failed in `graph_nodes`; rollback then failed because the WAL was in panic state |
 | One-chunk text `Version 1.2 shipped`, full cognify | Passed |
 | Upload for the next diagnostic dataset, right after run `7141990e` | The API worker was killed with `SIGBUS`; unexplained |
 
@@ -112,15 +112,15 @@ Synthetic probes against the real `LadybugAdapter` inside the container all **pa
 1. Commit `5cf72cf7d` (FR-0031) stopped writing provenance in the same statement as the row.
    `add_nodes` now writes rows, runs `CHECKPOINT`, then calls `attach_node_source_refs` once per
    distinct source ref, and each call checkpoints again
-   ([adapter.py](../../cognee/infrastructure/databases/graph/ladybug/adapter.py#L1399-L1415)).
+   ([adapter.py](../../../cognee/infrastructure/databases/graph/ladybug/adapter.py#L1399-L1415)).
    `add_edges` does the same. With chunk-scoped refs, one 16-chunk batch makes many checkpoints.
 2. The corrected comments in
-   [add_data_points.py](../../cognee/tasks/storage/add_data_points.py#L252) distinguish Ladybug's
+   [add_data_points.py](../../../cognee/tasks/storage/add_data_points.py#L252) distinguish Ladybug's
    write-then-attach behavior from backends that write provenance atomically.
 3. On open, both the adapter and
-   [kuzu_worker.py](../../cognee_db_workers/kuzu_worker.py) delete the `.wal` file when the open
+   [kuzu_worker.py](../../../cognee_db_workers/kuzu_worker.py) delete the `.wal` file when the open
    error mentions `wal`. It is unknown whether this ran after the failed checkpoint.
-4. [is_corrupt_graph_store_open_error](../../cognee/infrastructure/databases/graph/get_graph_engine.py#L24)
+4. [is_corrupt_graph_store_open_error](../../../cognee/infrastructure/databases/graph/get_graph_engine.py#L24)
    recognises specific invalid-file and DiskArray corruption signatures. The delete path restricts
    the fallback to embedded graph operations; end-to-end verification is still outstanding.
 
@@ -174,7 +174,7 @@ The last open criterion, the full source run, was met the same day on `a624fc7f3
       file of 106,714 bytes, sequential processing, 16 chunks per batch: 4 of 5 fresh datasets failed on
       the host folder. The reproducer is the full pipeline on Docker Desktop for macOS. It cannot run in
       CI, and
-      [`test_ladybug_multibatch_checkpoint.py`](../../cognee/tests/integration/infrastructure/graph/test_ladybug_multibatch_checkpoint.py)
+      [`test_ladybug_multibatch_checkpoint.py`](../../../cognee/tests/integration/infrastructure/graph/test_ladybug_multibatch_checkpoint.py)
       is a regression test of the write pattern that also passes without the fix.
 - [x] This FR records the root cause and the result for each variable.
       **Evidence:** [Root cause](#root-cause) and the experiment table above. The code revision was not
@@ -185,7 +185,7 @@ The last open criterion, the full source run, was met the same day on `a624fc7f3
       different synthetic Markdown file of about 105 KB, were ingested at the same time. All three
       reached `DATASET_PROCESSING_COMPLETED` in both pipelines. The container log had no
       `Checkpoint failed`, `panic state`, `SIGBUS` or `numBytesRead: 0` line.
-      The fix is the volumes in [`docker-compose.yml`](../../distributed/deploy/team/docker-compose.yml#L98-L99)
+      The fix is the volumes in [`docker-compose.yml`](../../../distributed/deploy/team/docker-compose.yml#L98-L99)
       (lines 98-99 and 143).
 - [x] The one-document case (the team runbook, 16 chunks per batch, sequential) completes both
       `indexing_pipeline` and `cognify_pipeline`.
@@ -209,31 +209,31 @@ The last open criterion, the full source run, was met the same day on `a624fc7f3
       graph or vector files for that dataset. A permission or lock error propagates, and the dataset, its
       graph and its vectors stay. (Amended: the delete route clears the dataset's search history before it
       opens the graph, so a refused delete does remove that history.)
-      **Evidence:** [`get_graph_engine.py`](../../cognee/infrastructure/databases/graph/get_graph_engine.py#L24),
-      [`unified_store_engine.py`](../../cognee/infrastructure/databases/unified/unified_store_engine.py#L244),
-      [`delete_dataset_nodes_and_edges.py`](../../cognee/modules/graph/methods/delete_dataset_nodes_and_edges.py#L69-L80).
+      **Evidence:** [`get_graph_engine.py`](../../../cognee/infrastructure/databases/graph/get_graph_engine.py#L24),
+      [`unified_store_engine.py`](../../../cognee/infrastructure/databases/unified/unified_store_engine.py#L244),
+      [`delete_dataset_nodes_and_edges.py`](../../../cognee/modules/graph/methods/delete_dataset_nodes_and_edges.py#L69-L80).
       2026-12-24, on the same stack, one graph file had its middle third overwritten with zeros (`Cannot read PIP page
       ... The database file may be corrupted`) and another its first 4,096 bytes (`not a valid Lbug
       database file`). Both deletes returned 200 through the API, used the fallback, and left no dataset
       and no graph or vector files.
-      [`test_delete_corrupt_graph_dataset.py`](../../cognee/tests/integration/datasets/test_delete_corrupt_graph_dataset.py#L130-L140)
+      [`test_delete_corrupt_graph_dataset.py`](../../../cognee/tests/integration/datasets/test_delete_corrupt_graph_dataset.py#L130-L140)
       damages real Ladybug files, and
-      [`test_datasets_delete_resilient.py`](../../cognee/tests/unit/api/v1/test_datasets_delete_resilient.py)
+      [`test_datasets_delete_resilient.py`](../../../cognee/tests/unit/api/v1/test_datasets_delete_resilient.py)
       covers permission, lock, vector, relational and shared-store errors (both pass, 2026-12-25). A truncated
       file is not treated as corrupt, because Ladybug reports it like a temporary read error.
 - [x] Two stacks on one computer do not share containers, volumes, keys or settings, and a git worktree
       cannot start the default stack.
-      **Evidence:** [`cognee_team.py`](../../distributed/deploy/team/cognee_team.py#L86) (`Stack`, line 86;
+      **Evidence:** [`cognee_team.py`](../../../distributed/deploy/team/cognee_team.py#L86) (`Stack`, line 86;
       `assert_worktree_uses_its_own_stack`, line 117; `assert_no_host_databases`, line 125);
-      [`test_cognee_team_checks.py`](../../cognee/tests/unit/deploy/test_cognee_team_checks.py#L654)
+      [`test_cognee_team_checks.py`](../../../cognee/tests/unit/deploy/test_cognee_team_checks.py#L654)
       (lines 654, 715, 729, 768, 781). 2026-12-24, the `fr0036` stack ran next to the existing `cognee-team`
       stack, whose containers, volumes and state folder were unchanged after `reset`; `up` without
       `--env-name` was refused in the worktree. 2026-12-25, two further stacks started from a worktree ran
       beside `cognee-team`, which stayed healthy after each was reset.
 - [x] The atomicity comments in `add_data_points.py` match what the Ladybug adapter does.
-      **Evidence:** [`add_data_points.py`](../../cognee/tasks/storage/add_data_points.py#L252) (lines 210 and
+      **Evidence:** [`add_data_points.py`](../../../cognee/tasks/storage/add_data_points.py#L252) (lines 210 and
       252) says rows are written first and refs attached after;
-      [`adapter.py`](../../cognee/infrastructure/databases/graph/ladybug/adapter.py#L1409-L1423) does that
+      [`adapter.py`](../../../cognee/infrastructure/databases/graph/ladybug/adapter.py#L1409-L1423) does that
       for nodes (lines 1409-1423) and edges (lines 2551-2563).
 - [x] Existing Ladybug provenance, delete, rollback and storage tests pass.
       **Evidence:** 2026-12-25, on macOS: graph integration and corrupt-delete tests 126 passed, 85 skipped,
@@ -288,7 +288,7 @@ The Ladybug adapter and `cognee_db_workers/kuzu_worker.py` are unchanged.
   `distributed/deploy/team/.env` to `~/.cognee/<name>/compose.env`.
 - **Dependencies:** none.
 - **Provenance:** the row-per-ref layout from
-  [ADR-0003](../../docs/adr/0003-ladybug-row-per-ref-provenance.md) is unchanged.
+  [ADR-0003](../../../docs/adr/0003-ladybug-row-per-ref-provenance.md) is unchanged.
 - **Upstream:** upstream's own Compose file already uses named volumes. The delete fallback is a
   candidate to offer upstream.
 - **Performance:** the write path is unchanged.
@@ -353,9 +353,9 @@ The Ladybug adapter and `cognee_db_workers/kuzu_worker.py` are unchanged.
 
 - [FR-0035](FR-0035-documents-only-pin-and-secrets-in-documents.md): manual verification where the
   failure was found
-- [FR-0031](archive/FR-0031-stable-graph-storage-for-long-running-cognify.md): row-per-ref provenance
+- [FR-0031](FR-0031-stable-graph-storage-for-long-running-cognify.md): row-per-ref provenance
   and the last completed full run
-- [FR-0030](archive/FR-0030-resilient-dataset-deletion-for-corrupt-graph-store.md): delete fallback
+- [FR-0030](FR-0030-resilient-dataset-deletion-for-corrupt-graph-store.md): delete fallback
   for corrupt graph stores
-- [ADR-0003](../../docs/adr/0003-ladybug-row-per-ref-provenance.md): row-per-ref provenance
-- [Team deployment runbook](../../docs/guides-this-custom-fork/cognee-team-local-deployment.md)
+- [ADR-0003](../../../docs/adr/0003-ladybug-row-per-ref-provenance.md): row-per-ref provenance
+- [Team deployment runbook](../../../docs/guides-this-custom-fork/cognee-team-local-deployment.md)

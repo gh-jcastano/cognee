@@ -312,7 +312,7 @@ empty `main_dataset` are not reseeded.
 
 - [x] **5.5** When a preview in 5.3 or 5.4 is `blocked`: save `error_message` as evidence that it names the
   rule, file and line *(FR-0035: blocked-run messages)*. Review each finding as in the
-  [runbook](../../docs/guides-this-custom-fork/cognee-team-local-deployment.md#review-a-gitleaks-finding),
+  [runbook](../../../docs/guides-this-custom-fork/cognee-team-local-deployment.md#review-a-gitleaks-finding),
   then repeat the blocked step. If neither is blocked, the unit tests in Phase 9.1 cover this criterion.
 
 ## Phase 6: Apply the full source (about 35 minutes)
