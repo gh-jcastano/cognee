@@ -16,7 +16,7 @@ workstream_action_item_ref:
 
 **ID:** FR-0013
 **Status:** Draft
-**Priority:**
+**Priority:** High
 **Raised by:** John Castano
 **Date:** 2026-10-07
 **Target milestone:** Q4-2026
