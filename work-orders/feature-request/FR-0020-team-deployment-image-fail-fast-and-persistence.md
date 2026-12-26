@@ -5,8 +5,8 @@ tests: cognee/tests/unit/deploy/test_team_deployment.py
 skills:
 status: draft
 priority: Medium
-sprint:
-assignee:
+sprint: Q4-2026
+assignee: John Castano
 completed_on:
 completion_evidence:
 workstream_action_item_ref:
@@ -18,10 +18,10 @@ workstream_action_item_ref:
 **Status:** Draft
 **Priority:** Medium
 **Raised by:** John Castano
-**Date:** 2026-11-12
-**Target milestone:**
-**Sprint:**
-**Assignee:**
+**Date:** 2026-10-16
+**Target milestone:**Q4-2026
+**Sprint:** Q4-December-2026
+**Assignee:** John Castano
 
 ## Plain-language summary
 

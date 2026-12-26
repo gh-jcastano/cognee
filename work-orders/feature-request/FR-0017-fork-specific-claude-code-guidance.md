@@ -4,9 +4,9 @@ primary: docs/fork-agent-guide.md
 tests: cognee/tests/unit/docs/test_fork_agent_guide.py
 skills: documentation-writer
 status: draft
-priority:
-sprint:
-assignee:
+priority: High
+sprint: Q4-2026
+assignee: John Castano
 completed_on:
 completion_evidence:
 workstream_action_item_ref:
@@ -16,12 +16,12 @@ workstream_action_item_ref:
 
 **ID:** FR-0017
 **Status:** Draft
-**Priority:**
+**Priority:** High
 **Raised by:** John Castano
 **Date:** 2026-10-16
-**Target milestone:**
-**Sprint:**
-**Assignee:**
+**Target milestone:**Q4-2026
+**Sprint:** Q4-December-2026
+**Assignee:** John Castano
 
 ---
 

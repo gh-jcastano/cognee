@@ -4,9 +4,9 @@ primary: cognee/tasks/graph/gliner_demo/extractor.py
 tests: cognee/tests/unit/tasks/graph/test_gliner_device.py
 skills: cognee-server
 status: draft
-priority:
-sprint:
-assignee:
+priority: High
+sprint: Q4-2026
+assignee: John Castano
 completed_on:
 completion_evidence:
 workstream_action_item_ref:
@@ -16,12 +16,12 @@ workstream_action_item_ref:
 
 **ID:** FR-0010
 **Status:** Draft
-**Priority:**
+**Priority:** High
 **Raised by:** John Castano
 **Date:** 2026-10-07
-**Target milestone:**
-**Sprint:**
-**Assignee:**
+**Target milestone:** Q4-2026
+**Sprint:** Q4-December-2026
+**Assignee:** John Castano
 
 ---
 
